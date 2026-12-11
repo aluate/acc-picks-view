@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACC Picks pool: standings and odds</title>
+<meta name="description" content="Weekly NFL picks pool: who's winning, each player's chance to win the week, and everyone's picks.">
+<meta name="theme-color" content="#0f1720">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6feb'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#15202b; --muted:#66727f; --line:#e2e6ea;
+  --accent:#1f6feb; --good:#1f9d55; --bad:#d23c3c; --warn:#b7791f; --bar:#dbe7fb;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0f1720; --card:#17212b; --ink:#e8edf2; --muted:#93a1ae; --line:#26323e;
+        --accent:#5aa0ff; --good:#3ccf7f; --bad:#ff6b6b; --warn:#f0b450; --bar:#20344f;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;display:flex;gap:8px;align-items:center}
+header h1{font-size:20px;margin:0;flex:1}
+select,input,button{font:inherit;color:inherit}
+select,input[type=text],input[type=number],input[type=password]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+main{padding:0 16px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--muted)} .small{font-size:13px}
+.banner{background:var(--good);color:#fff;border-radius:12px;padding:14px;margin-bottom:12px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.name{flex:1;min-width:0}
+.pct{width:56px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.barwrap{flex:1.3;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar{height:100%;background:var(--accent)}
+.pts{width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.letter{display:inline-block;min-width:20px;text-align:center;font-weight:700;color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);padding:6px 0}
+.game{padding:8px 0;border-top:1px solid var(--line)}
+.game:first-child{border-top:0}
+.gmeta{margin-bottom:2px}
+.side{font-size:14px;margin:2px 0}
+.side b{font-size:15px}
+.side .score{font-weight:700;font-variant-numeric:tabular-nums}
+.side.win b,.side.win .score{color:var(--good)}
+.side.lose{opacity:.65}
+.side.win .nm{color:var(--good)}
+.explainer{margin:0 0 12px}
+.srow{padding:7px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow .stext{margin-bottom:4px}
+.srow.won .stext{font-weight:700}
+.srow.out,.srow.done{color:var(--muted)}
+.srow .barwrap{height:8px}
+.batch{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 2px}
+.batch:first-child{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gridrow{display:grid;grid-template-columns:44px 1fr 44px 1fr;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.gridrow .nopick{grid-column:2/3}
+.gridrow > .small.muted{text-align:right}
+.gridrow input{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;font-size:14px}
+.gridrow.badrow input{border-color:var(--bad)}
+.problem{grid-column:1/-1;color:var(--bad);font-size:12px}
+.legrow{display:grid;grid-template-columns:52px 1fr 70px 28px;gap:6px;padding:4px 0}
+.legrow input{width:100%}
+.hint{background:color-mix(in srgb,var(--warn) 18%,transparent);border:1px solid var(--warn);border-radius:8px;padding:8px;margin:8px 0;display:flex;gap:8px;align-items:center}
+.hint span{flex:1}
+.ok{color:var(--good);font-weight:600}
+.err{color:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;background:none;color:var(--muted);border-radius:0;padding:12px 0;font-size:14px}
+nav button.on{color:var(--accent);font-weight:700}
+.chart{width:100%;height:auto;display:block}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none}
+.card{overflow-wrap:anywhere;min-width:0}
+.share a{word-break:break-all}
+main{overflow-x:hidden}
+
+body{padding-bottom:24px}
+.updated{margin:-6px 0 12px}
+</style>
+</head>
+<body>
+<!-- Static, read-only snapshot of the ACC Picks pool. Built by scripts/publish_view.py; nothing here talks to a server. -->
+<header>
+  <h1>ACC Picks</h1>
+  <select id="weekSel" aria-label="Week"></select>
+</header>
+<main>
+  <section id="page"></section>
+</main>
+<script>
+// Shared renderers for the Week screen (static/index.html) and the public page
+// (scripts/publish_view.py inlines this file). Words come from app/plain.py;
+// this file only lays them out. No team codes, no fractions, no fan shorthand.
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COLORS = ["#1f6feb","#e8590c","#2f9e44","#c2255c","#7048e8","#0c8599","#e67700","#5c940d"];
+
+// 100% and 0% only when certain (the server keeps uncertain odds within 0.1-99.9).
+const fmtPct = v => v >= 100 ? "100%" : v <= 0 ? "0%" : (v < 1 || v > 99 ? v.toFixed(1) : Math.round(v)) + "%";
+
+function shortLabel(l) {
+  return l.replace("Before kickoff", "Start").replace("After ", "").replace("Sunday early", "Sun morning")
+          .replace("Sunday afternoon", "Sun afternoon").replace("Sunday night", "Sun night").replace("Thursday", "Thu")
+          .replace("Monday", "Mon").replace("Saturday", "Sat").replace("Friday", "Fri")
+          .replace("Tuesday", "Tue").replace("Wednesday", "Wed");
+}
+
+function explainerHtml(w) {
+  return w.explainer ? `<p class="small muted explainer">${esc(w.explainer)}</p>` : "";
+}
+
+// Standings: "Junior · 11 right · could reach 14 · 38% to win", a bar for the chance.
+function standingsCard(w) {
+  const alive = w.players.filter(p => p.status !== "out" && p.status !== "done");
+  const out = w.players.filter(p => p.status === "out" || p.status === "done");
+  const final = w.status && w.status.all_final;
+  const leftTxt = w.games_left ? `${w.games_left} game${w.games_left > 1 ? "s" : ""} still to play` : "every game is final";
+  const row = p => `<div class="srow ${p.status}"><div class="stext">${p.status === "won" ? "🏆 " : ""}${esc(p.text)}</div>
+      ${final ? "" : `<div class="barwrap"><div class="bar" style="width:${Math.min(100, p.chance)}%"></div></div>`}</div>`;
+  let h = `<div class="card"><h2>${final ? "Final standings" : "Who can still win"} · ${leftTxt}</h2>`;
+  h += alive.map(row).join("");
+  if (out.length) {
+    h += final ? out.map(row).join("")
+               : `<details><summary>${out.length} can no longer win</summary>${out.map(row).join("")}</details>`;
+  }
+  return h + `</div>`;
+}
+
+function timelineCard(w) {
+  const tl = w.timeline;
+  if (!tl || tl.length < 2) return "";
+  // People worth showing: anyone above 0 at the latest step, else top 6 at any step.
+  const last = tl[tl.length - 1].chances;
+  let names = Object.keys(last).filter(n => last[n] > 0);
+  const ever = Object.keys(last).sort((a, b) => Math.max(...tl.map(s => s.chances[b] || 0)) - Math.max(...tl.map(s => s.chances[a] || 0)));
+  for (const n of ever) { if (names.length >= 6) break; if (!names.includes(n)) names.push(n); }
+  names.sort((a, b) => (last[b] || 0) - (last[a] || 0));
+  const W = 640, H = 220, L = 34, R = 10, T = 10, B = 26;
+  const x = i => L + (W - L - R) * (tl.length === 1 ? 0 : i / (tl.length - 1));
+  const max = Math.max(20, ...names.flatMap(n => tl.map(s => s.chances[n] || 0)));
+  const y = v => T + (H - T - B) * (1 - v / max);
+  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chance to win after each group of games">`;
+  for (const g of [0, max / 2, max]) svg += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(g)}%</text>`;
+  tl.forEach((s, i) => svg += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(shortLabel(s.label))}</text>`);
+  names.forEach((n, k) => {
+    const c = COLORS[k % COLORS.length];
+    const pts = tl.map((s, i) => `${x(i)},${y(s.chances[n] || 0)}`).join(" ");
+    svg += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    tl.forEach((s, i) => svg += `<circle cx="${x(i)}" cy="${y(s.chances[n] || 0)}" r="3" fill="${c}"/>`);
+  });
+  svg += `</svg>`;
+  let table = `<div class="scroll"><table><tr><th></th>${tl.map(s => `<th>${esc(shortLabel(s.label))}</th>`).join("")}</tr>`;
+  names.forEach((n, k) => table += `<tr><td><span class="legend-dot" style="background:${COLORS[k % COLORS.length]}"></span>${esc(n)}</td>${tl.map(s => `<td>${fmtPct(s.chances[n] || 0)}</td>`).join("")}</tr>`);
+  table += `</table></div>`;
+  return `<div class="card"><h2>How the % to win moved</h2>${svg}${table}</div>`;
+}
+
+// One game: both teams, kickoff in Pacific, the line in words, who picked each side by name.
+// Finished: the score, and a check by the names that had it.
+function gameRow(g) {
+  const done = g.state === "post", live = g.state === "in";
+  const won = s => done && g.winner === s, lost = s => done && g.winner && g.winner !== s && g.winner !== "TIE";
+  const away = g.away_name || g.away, home = g.home_name || g.home;
+  const side = (s, team, score, names) => {
+    const mark = won(s) ? "✓ " : "";
+    const sc = (done || live) && score != null ? ` <span class="score">${score}</span>` : "";
+    return `<div class="side ${won(s) ? "win" : lost(s) ? "lose" : ""}"><b>${esc(team)}</b>${sc}${won(s) ? " won" : ""}:
+      ${names.length ? names.map(n => `<span class="nm">${mark}${esc(n)}</span>`).join(", ") : `<span class="muted">nobody</span>`}</div>`;
+  };
+  let meta = [`<b>${esc(away)} at ${esc(home)}</b>`];
+  if (live) meta.push("<b>playing now</b>");
+  else if (done && !g.winner) meta.push("<b>no contest</b>: nobody scores it");
+  else if (done && g.winner === "TIE") meta.push("<b>tie</b>: nobody gets it right");
+  else if (done) meta.push("final");
+  else if (g.kickoff_text) meta.push(esc(g.kickoff_text));
+  if (!done && g.line_text) meta.push(esc(g.line_text));
+  let h = `<div class="game"><div class="gmeta small">${meta.join(" · ")}</div>
+    ${side("AWAY", away, g.away_score, g.away_names || [])}
+    ${side("HOME", home, g.home_score, g.home_names || [])}`;
+  if (g.no_pick_names && g.no_pick_names.length) h += `<div class="small muted">No pick on the sheet: ${g.no_pick_names.map(esc).join(", ")}</div>`;
+  if (g.tiebreak_game) h += `<div class="small muted">Tiebreaker game: its total points settle ties.</div>`;
+  return h + `</div>`;
+}
+
+function gamesCard(w) {
+  let h = `<div class="card"><h2>Games and picks</h2>`;
+  let batch = null;
+  for (const g of w.games) {
+    if (g.batch !== batch) { batch = g.batch; h += `<div class="batch">${esc(batch)}</div>`; }
+    h += gameRow(g);
+  }
+  return h + `</div>`;
+}
+
+// Key games: names on each side, and how much win-chance rides on the result.
+function keyGamesCard(d) {
+  if (!d || (!d.games.length && !d.free_squares.length)) return "";
+  const line = g => `<div class="row"><span class="name"><b>${esc(g.away)} at ${esc(g.home)}</b>
+      <div class="small muted">${[g.kickoff_text, g.line].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="small">${esc(g.split_text)}</div>
+      <div class="small"><b>${esc(g.swing_text)}</b>${g.best_gainers.length ? `. A ${esc(g.best_side)} win helps ${g.best_gainers.map(esc).join(" and ")} most` : ""}.</div></span></div>`;
+  let h = `<div class="card"><h2>Games that matter most</h2>`;
+  h += d.games.slice(0, 3).map(line).join("");
+  if (d.games.length > 3) h += `<details><summary>All ${d.games.length} games still to play</summary>${d.games.slice(3).map(line).join("")}</details>`;
+  if (d.free_squares.length) h += `<p class="small muted" style="margin:8px 0 0">Everyone picked the same team, so these can't change anything: ${d.free_squares.map(f => esc(f.team) + (f.other ? ` (over the ${esc(f.other)})` : "")).join(", ")}.</p>`;
+  return h + `<p class="small muted" style="margin:6px 0 0">Points of win-chance: add up how much everyone's % to win changes with that one result.</p></div>`;
+}
+
+// Recaps: a short play-by-play after each group of games, newest first.
+function recapsCard(d) {
+  if (!d || !d.recaps.length) return "";
+  let h = `<div class="card"><h2>Recaps</h2>`;
+  for (const r of d.recaps) {
+    const anchor = r.label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    h += `<div class="batch" id="${anchor}">${esc(r.label)}${r.source === "model" ? "" : ` <span class="small">· plain</span>`}</div>` + r.text.split(/\n\s*\n/).map(p => `<p style="margin:4px 0 8px">${esc(p)}</p>`).join("");
+    if (r.movers && r.movers.length) {
+      h += `<details><summary class="small">Movers</summary><div class="scroll"><table><tr><th>Name</th><th>Before → after</th><th style="text-align:left">Why</th></tr>`;
+      h += r.movers.map(m => `<tr><td>${esc(m.name)}</td><td>${fmtPct(m.before)} → ${fmtPct(m.after)}</td><td style="text-align:left;white-space:normal">${esc(m.why)}</td></tr>`).join("");
+      h += `</table></div></details>`;
+    }
+  }
+  return h + `</div>`;
+}
+
+</script>
+<script>
+const CURRENT = {"season":2026,"week":14,"label":"Week 14","seasontype":2,"explainer":"Everyone picks a winner for every game. Most right wins the week; ties go to the Monday-night total-points guess. \u201c% to win\u201d is from 20,000 simulated finishes of the games left, using Vegas odds.","status":{"batches":[{"label":"Thursday","games":1,"final":1,"done":true},{"label":"Sunday early","games":9,"final":0,"done":false},{"label":"Sunday afternoon","games":3,"final":0,"done":false},{"label":"Sunday night","games":1,"final":0,"done":false},{"label":"Monday","games":1,"final":0,"done":false}],"all_final":false},"games_left":14,"winner":[],"tiebreak_total":null,"tiebreak_shown":false,"players":[{"name":"Stricker","text":"Stricker \u00b7 1 right \u00b7 could reach 15 \u00b7 16% to win","status":"live","chance":15.9,"correct":1,"max_possible":15},{"name":"Jenn","text":"Jenn \u00b7 1 right \u00b7 could reach 15 \u00b7 15% to win","status":"live","chance":14.7,"correct":1,"max_possible":15},{"name":"D.Lu","text":"D.Lu \u00b7 1 right \u00b7 could reach 15 \u00b7 14% to win","status":"live","chance":14.1,"correct":1,"max_possible":15},{"name":"Shawn","text":"Shawn \u00b7 1 right \u00b7 could reach 15 \u00b7 12% to win","status":"live","chance":11.6,"correct":1,"max_possible":15},{"name":"Karl","text":"Karl \u00b7 1 right \u00b7 could reach 15 \u00b7 9% to win","status":"live","chance":9.4,"correct":1,"max_possible":15},{"name":"Tom","text":"Tom \u00b7 1 right \u00b7 could reach 15 \u00b7 9% to win","status":"live","chance":8.9,"correct":1,"max_possible":15},{"name":"Misty","text":"Misty \u00b7 1 right \u00b7 could reach 15 \u00b7 8% to win","status":"live","chance":7.5,"correct":1,"max_possible":15},{"name":"Reece","text":"Reece \u00b7 1 right \u00b7 could reach 14 \u00b7 7% to win","status":"live","chance":6.6,"correct":1,"max_possible":14},{"name":"Steve M","text":"Steve M \u00b7 0 right \u00b7 could reach 14 \u00b7 5% to win","status":"live","chance":4.7,"correct":0,"max_possible":14},{"name":"Junior","text":"Junior \u00b7 0 right \u00b7 could reach 14 \u00b7 3% to win","status":"live","chance":2.9,"correct":0,"max_possible":14},{"name":"Lanny","text":"Lanny \u00b7 0 right \u00b7 could reach 14 \u00b7 2% to win","status":"live","chance":2.3,"correct":0,"max_possible":14},{"name":"Aaxtyn","text":"Aaxtyn \u00b7 0 right \u00b7 could reach 14 \u00b7 1% to win","status":"live","chance":1.4,"correct":0,"max_possible":14}],"games":[{"batch":"Thursday","state":"post","winner":"AWAY","away_score":10,"home_score":9,"away_name":"Vikings","home_name":"Patriots","away_names":["Jenn","D.Lu","Stricker","Karl","Misty","Reece","Shawn","Tom"],"home_names":["Aaxtyn","Junior","Lanny","Steve M"],"no_pick_names":[],"line_text":"Vikings favored by 6","kickoff_text":"Thu 5:15 PM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Chiefs","home_name":"Bengals","away_names":["Aaxtyn","D.Lu","Stricker","Junior","Karl","Lanny","Reece","Tom","Steve M"],"home_names":["Jenn","Misty","Shawn"],"no_pick_names":[],"line_text":"Chiefs favored by 2","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Falcons","home_name":"Browns","away_names":["Steve M"],"home_names":["Aaxtyn","Jenn","D.Lu","Stricker","Junior","Karl","Lanny","Misty","Reece","Shawn","Tom"],"no_pick_names":[],"line_text":"Browns favored by 4","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Titans","home_name":"Lions","away_names":["Junior"],"home_names":["Aaxtyn","Jenn","D.Lu","Stricker","Karl","Lanny","Misty","Reece","Shawn","Tom","Steve M"],"no_pick_names":[],"line_text":"Lions favored by 12.5","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Bears","home_name":"Dolphins","away_names":["Aaxtyn","Jenn","D.Lu","Stricker","Junior","Karl","Lanny","Misty","Reece","Shawn","Tom","Steve M"],"home_names":[],"no_pick_names":[],"line_text":"Bears favored by 16.5","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Broncos","home_name":"Jets","away_names":["Aaxtyn","Jenn","D.Lu","Stricker","Karl","Lanny","Misty","Reece","Shawn","Tom","Steve M"],"home_names":["Junior"],"no_pick_names":[],"line_text":"Broncos favored by 3","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Colts","home_name":"Eagles","away_names":["Aaxtyn","D.Lu","Misty","Shawn"],"home_names":["Jenn","Stricker","Junior","Karl","Lanny","Tom","Steve M"],"no_pick_names":["Reece"],"line_text":"Eagles favored by 2.5","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Texans","home_name":"Commanders","away_names":["Aaxtyn","Jenn","D.Lu","Junior","Karl","Misty","Reece","Shawn","Tom"],"home_names":["Stricker","Lanny","Steve M"],"no_pick_names":[],"line_text":"Texans favored by 3","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Saints","home_name":"Panthers","away_names":["Lanny","Reece"],"home_names":["Aaxtyn","Jenn","D.Lu","Stricker","Junior","Karl","Misty","Shawn","Tom","Steve M"],"no_pick_names":[],"line_text":"Panthers favored by 6.5","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday early","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Buccaneers","home_name":"Ravens","away_names":["Aaxtyn","Jenn","D.Lu","Junior","Karl"],"home_names":["Stricker","Lanny","Misty","Reece","Shawn","Tom","Steve M"],"no_pick_names":[],"line_text":"Ravens favored by 2","kickoff_text":"Sun 10:00 AM Pacific","tiebreak_game":false},{"batch":"Sunday afternoon","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Chargers","home_name":"Raiders","away_names":["Misty"],"home_names":["Aaxtyn","Jenn","D.Lu","Stricker","Junior","Karl","Lanny","Reece","Shawn","Tom","Steve M"],"no_pick_names":[],"line_text":"Raiders favored by 3.5","kickoff_text":"Sun 1:05 PM Pacific","tiebreak_game":false},{"batch":"Sunday afternoon","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Rams","home_name":"49ers","away_names":["Lanny","Steve M"],"home_names":["Aaxtyn","Jenn","D.Lu","Stricker","Junior","Karl","Misty","Reece","Shawn","Tom"],"no_pick_names":[],"line_text":"49ers favored by 7","kickoff_text":"Sun 1:25 PM Pacific","tiebreak_game":false},{"batch":"Sunday afternoon","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Giants","home_name":"Seahawks","away_names":["Misty"],"home_names":["Aaxtyn","Jenn","D.Lu","Stricker","Junior","Karl","Lanny","Reece","Shawn","Tom","Steve M"],"no_pick_names":[],"line_text":"Seahawks favored by 10.5","kickoff_text":"Sun 1:25 PM Pacific","tiebreak_game":false},{"batch":"Sunday night","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Bills","home_name":"Packers","away_names":["Aaxtyn","Jenn","D.Lu","Stricker","Karl","Lanny","Misty","Shawn","Tom"],"home_names":["Junior","Reece","Steve M"],"no_pick_names":[],"line_text":"Bills favored by 2.5","kickoff_text":"Sun 5:20 PM Pacific","tiebreak_game":false},{"batch":"Monday","state":"pre","winner":null,"away_score":null,"home_score":null,"away_name":"Steelers","home_name":"Jaguars","away_names":["Aaxtyn","Steve M"],"home_names":["Jenn","D.Lu","Stricker","Junior","Karl","Lanny","Misty","Reece","Shawn","Tom"],"no_pick_names":[],"line_text":"Jaguars favored by 8","kickoff_text":"Mon 5:15 PM Pacific","tiebreak_game":true}],"timeline":[{"label":"Before kickoff","chances":{"Junior":7.0,"Karl":7.5,"Jenn":12.8,"Misty":7.0,"Lanny":5.9,"Aaxtyn":5.8,"Reece":5.6,"Shawn":10.0,"Stricker":12.3,"Steve M":7.4,"D.Lu":11.5,"Tom":7.1}},{"label":"After Thursday","chances":{"Junior":2.9,"Karl":9.4,"Jenn":14.7,"Misty":7.5,"Lanny":2.3,"Aaxtyn":1.4,"Reece":6.6,"Shawn":11.6,"Stricker":15.9,"Steve M":4.7,"D.Lu":14.1,"Tom":8.9}}],"keygames":{"games":[{"away":"Colts","home":"Eagles","line":"Eagles favored by 2.5","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Colts: Aaxtyn, D.Lu, Misty, Shawn \u00b7 Eagles: Jenn, Stricker, Junior, Karl, Lanny, Tom, Steve M","swing_text":"moves the odds the most: 70 points of win-chance ride on it","best_side":"Colts","best_gainers":["D.Lu","Shawn"]},{"away":"Buccaneers","home":"Ravens","line":"Ravens favored by 2","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Buccaneers: Aaxtyn, Jenn, D.Lu, Junior, Karl \u00b7 Ravens: Stricker, Lanny, Misty, Reece, Shawn, Tom, Steve M","swing_text":"66 points of win-chance ride on it","best_side":"Buccaneers","best_gainers":["D.Lu","Karl"]},{"away":"Chiefs","home":"Bengals","line":"Chiefs favored by 2","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Chiefs: Aaxtyn, D.Lu, Stricker, Junior, Karl, Lanny, Reece, Tom, Steve M \u00b7 Bengals: Jenn, Misty, Shawn","swing_text":"65 points of win-chance ride on it","best_side":"Bengals","best_gainers":["Jenn","Shawn"]},{"away":"Texans","home":"Commanders","line":"Texans favored by 3","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Texans: Aaxtyn, Jenn, D.Lu, Junior, Karl, Misty, Reece, Shawn, Tom \u00b7 Commanders: Stricker, Lanny, Steve M","swing_text":"49 points of win-chance ride on it","best_side":"Commanders","best_gainers":["Stricker","Steve M"]},{"away":"Bills","home":"Packers","line":"Bills favored by 2.5","kickoff_text":"Sun 5:20 PM Pacific","split_text":"Bills: Aaxtyn, Jenn, D.Lu, Stricker, Karl, Lanny, Misty, Shawn, Tom \u00b7 Packers: Junior, Reece, Steve M","swing_text":"30 points of win-chance ride on it","best_side":"Packers","best_gainers":["Reece","Steve M"]},{"away":"Saints","home":"Panthers","line":"Panthers favored by 6.5","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Saints: Lanny, Reece \u00b7 Panthers: Aaxtyn, Jenn, D.Lu, Stricker, Junior, Karl, Misty, Shawn, Tom, Steve M","swing_text":"29 points of win-chance ride on it","best_side":"Saints","best_gainers":["Reece","Lanny"]},{"away":"Giants","home":"Seahawks","line":"Seahawks favored by 10.5","kickoff_text":"Sun 1:25 PM Pacific","split_text":"Giants: Misty \u00b7 Seahawks: Aaxtyn, Jenn, D.Lu, Stricker, Junior, Karl, Lanny, Reece, Shawn, Tom, Steve M","swing_text":"21 points of win-chance ride on it","best_side":"Giants","best_gainers":["Misty"]},{"away":"Rams","home":"49ers","line":"49ers favored by 7","kickoff_text":"Sun 1:25 PM Pacific","split_text":"Rams: Lanny, Steve M \u00b7 49ers: Aaxtyn, Jenn, D.Lu, Stricker, Junior, Karl, Misty, Reece, Shawn, Tom","swing_text":"18 points of win-chance ride on it","best_side":"Rams","best_gainers":["Steve M","Lanny"]},{"away":"Steelers","home":"Jaguars","line":"Jaguars favored by 8","kickoff_text":"Mon 5:15 PM Pacific","split_text":"Steelers: Aaxtyn, Steve M \u00b7 Jaguars: Jenn, D.Lu, Stricker, Junior, Karl, Lanny, Misty, Reece, Shawn, Tom","swing_text":"16 points of win-chance ride on it","best_side":"Steelers","best_gainers":["Steve M","Aaxtyn"]},{"away":"Chargers","home":"Raiders","line":"Raiders favored by 3.5","kickoff_text":"Sun 1:05 PM Pacific","split_text":"Chargers: Misty \u00b7 Raiders: Aaxtyn, Jenn, D.Lu, Stricker, Junior, Karl, Lanny, Reece, Shawn, Tom, Steve M","swing_text":"15 points of win-chance ride on it","best_side":"Chargers","best_gainers":["Misty"]},{"away":"Titans","home":"Lions","line":"Lions favored by 12.5","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Titans: Junior \u00b7 Lions: Aaxtyn, Jenn, D.Lu, Stricker, Karl, Lanny, Misty, Reece, Shawn, Tom, Steve M","swing_text":"12 points of win-chance ride on it","best_side":"Titans","best_gainers":["Junior"]},{"away":"Falcons","home":"Browns","line":"Browns favored by 4","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Falcons: Steve M \u00b7 Browns: Aaxtyn, Jenn, D.Lu, Stricker, Junior, Karl, Lanny, Misty, Reece, Shawn, Tom","swing_text":"8 points of win-chance ride on it","best_side":"Falcons","best_gainers":["Steve M"]},{"away":"Broncos","home":"Jets","line":"Broncos favored by 3","kickoff_text":"Sun 10:00 AM Pacific","split_text":"Broncos: Aaxtyn, Jenn, D.Lu, Stricker, Karl, Lanny, Misty, Reece, Shawn, Tom, Steve M \u00b7 Jets: Junior","swing_text":"6 points of win-chance ride on it","best_side":"Jets","best_gainers":["Junior"]}],"free_squares":[{"team":"Bears","other":"Dolphins"}]},"recaps":[{"label":"After Thursday","text":"Thursday brought a narrow but impactful win for the Vikings over the Patriots, 10-9. Eight of the 12 picked the Vikings, with D.Lu and Karl both picking up some ground as their percentages rose with the upset win. Stricker made the most of Aaxtyn\u2019s miss, climbing from 12% to 16%\u2014a nice little boost. Meanwhile, Aaxtyn, Junior, and Lanny all took hits, dropping from 6% to 1%, 7% to 3%, and 6% to 2%, respectively, for picking the Patriots. \n\nStandings: Stricker 1 (max 15), Jenn 1 (max 15), D.Lu 1 (max 15), Shawn 1 (max 15), Karl 1 (max 15), 7 more.","source":"model","movers":[{"name":"Stricker","before":12.3,"after":15.9,"why":"Aaxtyn missed Vikings over Patriots"},{"name":"D.Lu","before":11.5,"after":14.1,"why":"had the Vikings"},{"name":"Karl","before":7.5,"after":9.4,"why":"had the Vikings"},{"name":"Aaxtyn","before":5.8,"after":1.4,"why":"Vikings over Patriots: one of 4 on the Patriots"},{"name":"Junior","before":7.0,"after":2.9,"why":"Vikings over Patriots: one of 4 on the Patriots"},{"name":"Lanny","before":5.9,"after":2.3,"why":"Vikings over Patriots: one of 4 on the Patriots"}]}],"has_sheet":true};
+const WEEKS = [{"file":"2026-week07.json","label":"Week 7 2026","current":false},{"file":"2026-week11.json","label":"Week 11 2026","current":false},{"file":"2026-week12.json","label":"Week 12 2026","current":false},{"file":"2026-week13.json","label":"Week 13 2026","current":false},{"file":"2026-week14.json","label":"Week 14 2026","current":true}];
+const UPDATED = "Updated Fri Dec 11, 8:37 AM Pacific";
+const $ = s => document.querySelector(s);
+
+function render(w) {
+  const el = $("#page");
+  if (!w) { el.innerHTML = `<div class="card"><h2>No weeks yet</h2><p>Nothing to show this season yet.</p></div>`; return; }
+  let h = explainerHtml(w) + `<p class="small muted updated">${esc(UPDATED)}</p>`;
+  if (w.winner && w.winner.length) {
+    h += `<div class="banner">🏆 ${esc(w.label)} winner: ${w.winner.map(esc).join(" & ")}</div>`;
+  }
+  if (!w.has_sheet) h += `<div class="card"><h2>${esc(w.label)}</h2><p>The sheet for this week isn't in yet.</p></div>`;
+  else {
+    h += standingsCard(w);
+    if (w.games_left) h += keyGamesCard(w.keygames);
+    if (w.tiebreak_shown && w.players.some(p => p.tiebreak != null)) {
+      h += `<div class="card"><h2>Monday-night total-points guesses</h2><p class="small muted">Shown once the tiebreaker game kicked off${w.tiebreak_total ? `. Total so far: ${w.tiebreak_total}` : ""}.</p>`
+        + w.players.filter(p => p.tiebreak != null).map(p => `<div class="row"><span class="name">${esc(p.name)}</span><span class="pct">${p.tiebreak}</span></div>`).join("") + `</div>`;
+    }
+    h += timelineCard(w);
+    h += recapsCard({recaps: w.recaps || []});
+  }
+  if (w.games && w.games.length) h += gamesCard(w);
+  el.innerHTML = h;
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView();
+}
+
+const sel = $("#weekSel");
+sel.innerHTML = WEEKS.slice().reverse().map(w => `<option value="${esc(w.file)}"${w.current ? " selected" : ""}>${esc(w.label)}</option>`).join("");
+sel.onchange = async () => {
+  const cur = WEEKS.find(w => w.current);
+  if (cur && sel.value === cur.file) return render(CURRENT);
+  $("#page").innerHTML = `<div class="card"><span class="spinner"></span></div>`;
+  try {
+    const r = await fetch("data/" + sel.value);
+    if (!r.ok) throw new Error(r.statusText);
+    render(await r.json());
+  } catch (e) {
+    $("#page").innerHTML = `<div class="card err">Couldn't load that week (${esc(e.message)}). Try again in a minute.</div>`;
+  }
+};
+render(CURRENT);
+</script>
+</body>
+</html>
